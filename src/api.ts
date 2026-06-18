@@ -1,6 +1,17 @@
 import type { ProductCatalogResponse, ReleaseDetail, ReleaseSummary } from "./types";
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
+export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
+
+function normalizeApiBaseUrl(value: string | undefined): string {
+  const trimmedValue = (value ?? "").trim().replace(/\/+$/, "");
+  if (!trimmedValue) {
+    return "";
+  }
+  if (trimmedValue.startsWith("/") || /^[a-z][a-z\d+\-.]*:\/\//i.test(trimmedValue)) {
+    return trimmedValue;
+  }
+  return `https://${trimmedValue}`;
+}
 
 async function requestJson<T>(path: string): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`);
